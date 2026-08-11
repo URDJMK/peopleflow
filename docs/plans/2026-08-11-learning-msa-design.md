@@ -60,9 +60,11 @@ Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as
 
 **Lesson shape:** one to three files, 30–60 minutes, ending in a runnable, verifiable state — `cargo test`, a `curl`, or `npm test` that goes green. Every lesson block names the beginner mistake it preempts, because knowing why the borrow checker is unhappy matters more than making it quiet.
 
+**Skill-level calibration (added 2026-08-11).** Jongmin is a genuine beginner programmer, not just new to Rust and Nest specifically: weak Python, and PeopleFlow is only his second-ever TypeScript project. Nothing should be assumed. In practice this means lessons explain the tangential concepts they touch, not just Rust/Nest grammar — shell command flags, what a Docker image/container/volume/healthcheck actually is, git basics, general vocabulary (process, daemon, socket, package manager). He is explicitly open to learning Docker in depth, not having it hand-waved as "out of scope." This doesn't change the architecture (Rust services still run natively — see §2 for why) or the ordering invariant; it changes how much surrounding explanation each lesson carries, and pushes total time above the estimate in §6.
+
 ## 6. Scope
 
-55 lessons, roughly 40–55 hours, in eight phases: ground → `pf-domain` → `pf-ingest` → the demo service → your service → gateway → web → gRPC. L53–L55 are optional stretch. Full detail lives in `2026-08-11-learning-msa-roadmap.md`.
+55 lessons, roughly 40–55 hours **before the beginner-calibration above — expect more in practice**, in eight phases: ground → `pf-domain` → `pf-ingest` → the demo service → your service → gateway → web → gRPC. L53–L55 are optional stretch. Full detail lives in `2026-08-11-learning-msa-roadmap.md`.
 
 ## 7. Verification ladder
 

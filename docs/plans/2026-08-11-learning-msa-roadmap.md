@@ -4,6 +4,8 @@
 
 **Teaching mode:** DEMO-THEN-REPEAT. Every lesson is marked **DEMO** (assistant writes and explains line by line), **YOUR TURN** (Jongmin writes, assistant reviews), or **PAIR** (assistant does half, learner mirrors it in the same sitting). Pairing rule: the *simpler sibling is always the DEMO*, the harder sibling is YOUR TURN — same pattern, one extra twist.
 
+**Skill-level calibration (2026-08-11):** Jongmin is a genuine beginner — weak Python, second-ever TypeScript project — not just new to Rust/Nest specifically. Nothing is assumed. The bullet points below (Concepts) are the Rust/Nest grammar a lesson exists to teach; in delivery, each lesson also explains whatever tangential tooling it touches along the way — shell commands, Docker (he wants this taught properly, not skipped for scope), git, general programming vocabulary. That widens each lesson beyond what's written here; the hour estimate above is a floor, not a ceiling.
+
 ---
 
 ## Architecture

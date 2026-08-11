@@ -1,0 +1,6 @@
+# rustup reads this before running cargo and switches to (or installs) this
+# exact toolchain inside this directory. The compiler version becomes part of
+# the repo, not part of your machine's global state.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]

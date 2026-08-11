@@ -1,0 +1,23 @@
+# Rust — one shared build dir for the whole workspace
+/target
+
+# Node
+node_modules/
+.next/
+dist/
+
+# Secrets: the real files are local, the .example templates are committed
+.env
+.env.local
+!.env.example
+
+# Data: fixtures/ IS committed (small, and lessons depend on it);
+# downloaded raw data and the Postgres volume are not.
+/data
+pgdata/
+
+# NOTE: .sqlx/ is deliberately NOT ignored. sqlx's compile-time query checking
+# reads that cache when no database is reachable, so it must be committed.
+
+# OS
+.DS_Store

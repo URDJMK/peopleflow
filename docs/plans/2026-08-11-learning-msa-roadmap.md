@@ -78,8 +78,8 @@ Two deliberate exceptions, both flagged in-lesson: L07 uses `#[cfg(test)] mod te
 - Files: `Cargo.toml`, `rust-toolchain.toml`, `.gitignore`
 - Concepts: cargo workspaces, `[workspace.dependencies]`, resolver 3
 - Build: root virtual manifest listing `crates/*` + `services/*` and every pinned dep in one place.
-- Verify: `cargo tree` → runs clean, no members yet.
-- Watch: running `cargo new` inside the workspace without adding it to `members`.
+- Verify: `cargo metadata --format-version 1 --no-deps` → prints the workspace root with an empty `workspace_members`. (Not `cargo tree`: a dependency tree needs at least one package to root it, so it errors on an empty workspace until L05.)
+- Watch: running `cargo new` inside the workspace without adding it to `members`. Also: a `members` glob like `crates/*` needs the parent directory to already exist — cargo only expands the glob if `crates/` is there, otherwise it reads it as a literal path and fails.
 
 **L02 · Postgres + task runner** — DEMO
 - Files: `docker-compose.yml`, `.env.example`, `justfile`

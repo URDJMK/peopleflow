@@ -1,7 +1,17 @@
-# PeopleFlow — Design Document
+# PeopleFlow — Design Document (SUPERSEDED)
+
+> **⚠️ Superseded on 2026-08-11.** PeopleFlow became a *learning* project — Rust
+> microservices + a NestJS BFF gateway + Next.js, built to master Rust and NestJS
+> grammar rather than to ship a product. See `2026-08-11-learning-msa-design.md`.
+>
+> **Still valid and worth reading:** §4 (open data sources — especially the Seoul
+> subway dataset OA-12252 the learning project uses), §6 (legal guardrails: KOGL
+> Type-1 only, attribution, suppression, no Google scraping), and the competitor
+> analysis in §1. **Obsolete:** the static-first CDN architecture, the DuckDB bake
+> pipeline, PMTiles serving, and the 4-week product timeline.
 
 **Date:** 2026-08-10
-**Status:** Approved
+**Status:** Superseded — retained for its open-data research
 **Product:** A website that shows how many people pass by a given point on a map, for property owners and prospective tenants asking "how busy is this spot?"
 
 ## 1. Problem and positioning

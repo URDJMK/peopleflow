@@ -90,18 +90,23 @@ Two deliberate exceptions, both flagged in-lesson: L07 uses `#[cfg(test)] mod te
 - Verify: `just db-up && psql "$DATABASE_URL" -c 'select 1'` → `1`.
 - Watch: port 5432 already taken by a local install; committing the real `.env`.
 
-**L03 · INSPECT the data** — PAIR
+**L03 · INSPECT the data** — PAIR — **done 2026-08-11, ground truth below**
 - Files: `fixtures/README.md`, `fixtures/stations_sample.csv`, `fixtures/taps_sample.csv`
 - Concepts: none (data)
-- Build: download OA-12252 taps + a station-coordinate file, `iconv -f CP949 -t UTF-8`, trim to ~30 stations / ~3 days, record source URL, date, KOGL Type-1 attribution.
-- Verify: `file fixtures/*.csv` → UTF-8; `head -2` prints the real header.
-- Watch: **never type a Korean column name you have not seen printed.** Join key is name+line, not id.
+- Build: called Seoul's `CardSubwayTime` service and data.go.kr's odcloud gateway for dataset 15099316 live; both returned JSON (already UTF-8 — the CP949 risk applies only to Seoul's *bulk CSV file* downloads, which we ended up not needing). 5 real, matching stations committed.
+- Verify: `file -I fixtures/*.csv` → UTF-8; `head -2` prints the real header. Done — see `fixtures/README.md`.
+- **Ground truth that changes L04 (was assumed, now confirmed):**
+  1. Taps are **monthly-aggregated with no day-of-week field** — `hourly_profile` cannot have a real `dow` column; the data only supports an hour-of-day-per-month curve, not "average Tuesday."
+  2. Taps arrive **wide** (`HR_0_GET_ON_NOPE` … `HR_23_GET_ON_NOPE` as 48 columns in one row per station-month), not one row per hour — a real wide-to-long transform, not the tidy long CSV `pf-ingest` lessons assumed.
+  3. Join key mismatch confirmed empirically, not assumed: taps `STTN` vs coords `역명` differ for at least 서울역/서울 (trailing `역`); line differs by type, `"1호선"` (string) vs `1` (int). `pf-ingest`'s parser needs to normalize both.
+  4. Coordinates' `위도`/`경도` are JSON **strings**, not numbers.
 
-**L04 · Schema** — DEMO
+**L04 · Schema** — DEMO — **revised 2026-08-11 to match L03's findings, not the original guess**
 - Files: `db/migrations/0001_station.sql`, `0002_tap_observation.sql`, `0003_hourly_profile.sql`
 - Concepts: none (SQL)
-- Build: `station`, `tap_observation` (PK station+date+hour, `CHECK hour BETWEEN 0 AND 23`), `hourly_profile` as a **baked table**, not a view.
-- Verify: `sqlx migrate run && psql -c '\d tap_observation'`.
+- Build: `station` (id, name, line_no INT, lat/lon as `DOUBLE PRECISION` — cast at ingest time from the source strings); `tap_observation` (station_id, service_month `CHAR(6)`, hour SMALLINT `CHECK BETWEEN 0 AND 23`, boardings, alightings — **no per-day date, that granularity doesn't exist upstream**); `hourly_profile` as a **baked table** keyed on `(station_id, hour)` — **no `dow` column, dropped because the data can't support it, not because it's premature**. A `note` column or the design doc records that this is "average across the month," not "average weekday."
+- Verify: `sqlx migrate run && psql -c '\d tap_observation'` — confirm no `dow`/`service_date` columns exist.
+- Watch: don't re-add `dow` "to be safe" — a column the data can never populate is worse than not having it; it invites code that silently reads NULL as Monday.
 - Watch: PostGIS (skip it); making `hourly_profile` a view and losing the bake lesson.
 
 ## Phase 1 — pf-domain: pure grammar, zero runtime (L05–L11)
@@ -216,7 +221,7 @@ Two deliberate exceptions, both flagged in-lesson: L07 uses `#[cfg(test)] mod te
 **L20 · Aggregate** — DEMO
 - Files: `crates/pf-ingest/src/aggregate.rs`
 - Concepts: `HashMap` entry API, `fold`, `or_default`
-- Build: `(station, dow, hour) → avg boardings/alightings, n_obs`, in memory, pure and testable.
+- Build: `(station, hour) → avg boardings/alightings, n_obs` (no `dow` — see L03/L04), in memory, pure and testable.
 - Verify: `cargo test -p pf-ingest`.
 - Watch: `if !map.contains_key(k) { map.insert(…) }` — a double lookup `*map.entry(k).or_default() += n` replaces.
 
@@ -246,15 +251,15 @@ Two deliberate exceptions, both flagged in-lesson: L07 uses `#[cfg(test)] mod te
 **L24 · Repo** — DEMO
 - Files: `services/pf-traffic/src/repo.rs`
 - Concepts: `query_as!`, mapping rows to domain types, `NUMERIC` → `Decimal`/`f64`
-- Build: `hourly_profile(station_id) -> Vec<ProfileCell>` (168 cells).
+- Build: `hourly_profile(station_id) -> Vec<ProfileCell>` (24 cells, one per hour — no `dow` axis; see L03/L04 ground truth).
 - Verify: `cargo test -p pf-traffic` + `cargo sqlx prepare`.
 - Watch: leaking `sqlx::Error` outward instead of mapping to a service error enum.
 
 **L25 · Handlers** — DEMO
 - Files: `services/pf-traffic/src/routes/busyness.rs`, `src/error.rs`
 - Concepts: `Path`/`Query`/`State` extractors, extractor order, `impl IntoResponse` for your error enum
-- Build: `GET /stations/{id}/profile` and `GET /busiest?dow=&hour=&limit=`; `IntoResponse` makes `?` work in handlers.
-- Verify: `curl -s localhost:8081/stations/<id>/profile | jq 'length'` → 168.
+- Build: `GET /stations/{id}/profile` and `GET /busiest?hour=&limit=` (no `dow` param — the data has no weekday breakdown); `IntoResponse` makes `?` work in handlers.
+- Verify: `curl -s localhost:8081/stations/<id>/profile | jq 'length'` → 24.
 - Watch: axum 0.8 uses `/{id}`, **not** `/:id`; returning `String` and losing status codes.
 
 **L26 · Middleware** — DEMO

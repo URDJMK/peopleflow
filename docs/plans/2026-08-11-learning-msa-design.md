@@ -47,10 +47,10 @@ A deliberately small real slice: **Seoul subway tap counts** (Open Data OA-12252
 
 Two rules protect the lessons:
 
-1. **INSPECT-first.** The exact Korean CSV column headers and the OpenAPI service name are *not* verified. Every lesson that touches them starts by downloading a sample and printing the header. Never type a Korean field name that hasn't been seen printed. (Korean CSVs are usually CP949, not UTF-8 — which conveniently justifies teaching `encoding_rs_io` and why `String` is UTF-8 by construction.)
-2. **Fixtures, not network.** Sample CSVs are committed under `fixtures/`, re-encoded to UTF-8, with their source URL, download date, and license recorded. No lesson may block on an API key or a flaky portal; the live-API path is its own optional lesson.
+1. **INSPECT-first.** Never type a Korean field name that hasn't been seen printed. Confirmed in L03 (2026-08-11) by calling both real APIs live: the true taps service name is `CardSubwayTime` (not `CardSubwayStatsNew`, which blog posts and even our own earlier research guessed at — that's a different, daily-only dataset). Both APIs return JSON, already UTF-8; the CP949-vs-UTF-8 risk is real for Seoul's *bulk CSV file* downloads specifically, a path we haven't needed yet — `encoding_rs_io` stays in the dependency list for whenever that path is used.
+2. **Fixtures, not network.** Sample CSVs are committed under `fixtures/`, with their source URL, download date, license, and every discovered quirk recorded in `fixtures/README.md`. No lesson may block on an API key or a flaky portal; the live-API path is its own optional lesson.
 
-Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as a **baked table** rather than a view, so the learner writes the aggregation SQL and sees ingest/query ownership split cleanly. PostGIS is skipped; two `double precision` columns suffice.
+Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as a **baked table** rather than a view, so the learner writes the aggregation SQL and sees ingest/query ownership split cleanly. **`hourly_profile` has no `dow` column** — L03 confirmed the taps API is monthly-aggregated with no weekday/weekend breakdown, so "average Tuesday 6pm" isn't something this data source can answer; the profile is keyed on `(station_id, hour)` only, an honest "average across the month" curve. PostGIS is skipped; `double precision` lat/lon suffice (cast at ingest time — the source API returns them as strings).
 
 ## 5. How lessons work
 
@@ -72,6 +72,6 @@ Every lesson ends on one of these rungs, and the whole system is checked by the 
 
 1. `cargo fmt --check && cargo clippy -- -D warnings && cargo test -p <crate>`
 2. `just db-reset && just seed` → a nonzero, *expected* row count in `hourly_profile`
-3. `cargo run -p pf-traffic` + `curl localhost:8081/stations/<id>/profile | jq` → 168 cells
+3. `cargo run -p pf-traffic` + `curl localhost:8081/stations/<id>/profile | jq` → 24 cells (one per hour — no `dow` axis, see §4)
 4. `npm test` in `apps/gateway` (service unit test, Rust client mocked) + `curl localhost:3001/api/...`
 5. **E2E:** `just e2e` — db → seed → Rust → gateway → browser panel shows the same number. After the gRPC lesson, run it twice (`PF_QUERY_TRANSPORT=rest`, then `grpc`) and require identical gateway output.

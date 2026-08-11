@@ -1,0 +1,17 @@
+title = "PeopleFlow gitleaks config"
+
+[extend]
+# Start from gitleaks' own maintained rule set rather than writing detection
+# rules from scratch — we only add exceptions to it below.
+useDefault = true
+
+[allowlist]
+description = "Paths that legitimately contain fake or non-secret high-entropy values"
+paths = [
+  '''fixtures/.*\.csv''',
+  '''\.env\.example''',
+  # Lesson docs quote realistic-looking example secrets on purpose, to
+  # demonstrate what the scanner blocks. Real secrets never live here —
+  # only .env does, and .env is gitignored, never tracked, never staged.
+  '''docs/plans/.*\.md''',
+]

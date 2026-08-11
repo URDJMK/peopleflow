@@ -59,6 +59,30 @@ local and never committed, so every clone needs to run it themselves):
 git config commit.template .gitmessage
 ```
 
+## Secrets
+
+This repo scans for accidentally committed secrets with
+[gitleaks](https://github.com/gitleaks/gitleaks) via
+[pre-commit](https://pre-commit.com), config in `.pre-commit-config.yaml` and
+`.gitleaks.toml`. Like the commit template above, the hook itself lives in
+`.git/hooks/`, which is local and never committed — every clone needs to
+install it once:
+
+```sh
+brew install pre-commit gitleaks
+pre-commit install
+```
+
+The hook only checks what's currently staged, so it can't catch something
+already merged. Run `just secrets-scan` to audit the full commit history
+instead — do this after cloning, and periodically, not just before a commit.
+
+**`.gitignore` is not a security control.** It only stops a file from being
+staged in the first place; it does nothing for a file already committed, a
+screenshot, or a key pasted into a chat window. Real secrets live only in
+`.env` (gitignored, never tracked) — never in `.env.example`, never in a
+committed file, however "temporary" it seems at the time.
+
 ## Pull requests and review
 
 Covered at L10 (branch protection, PR templates, self-review).

@@ -32,3 +32,9 @@ db-shell:
 # Open a psql shell against the dev database.
 psql:
     docker compose exec postgres psql -U peopleflow -d peopleflow
+
+# Audit the FULL commit history for leaked secrets — deliberately broader
+# than the pre-commit hook, which only checks what's staged right now.
+# Run this after cloning, and periodically, not just before a commit.
+secrets-scan:
+    gitleaks detect --source . --config .gitleaks.toml -v

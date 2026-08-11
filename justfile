@@ -18,6 +18,15 @@ db-reset:
     docker compose down -v
     just db-up
 
+# Follow Postgres's log stream. Ctrl-C detaches without stopping the container.
+db-logs:
+    docker compose logs -f postgres
+
+# Open a plain Unix shell INSIDE the running postgres container — for poking
+# at files or processes. For SQL, use `just psql` below instead.
+db-shell:
+    docker compose exec postgres sh
+
 # Open a psql shell against the dev database.
 psql:
     docker compose exec postgres psql -U peopleflow -d peopleflow

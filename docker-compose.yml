@@ -21,5 +21,13 @@ services:
       timeout: 3s
       retries: 10
 
+# L04: verified live that `depends_on: { postgres: { condition: service_healthy } }`
+# genuinely blocks a dependent service until the healthcheck passes — Compose emits
+# a distinct "Waiting" state between "Started" and "Healthy", and a dependent service
+# is not even created until "Healthy" appears. A bare `depends_on: [postgres]` (no
+# condition) would only wait for "Started", which is a real race: the process can be
+# running before it's ready to accept connections. Phase 11's real service graph
+# (pf-traffic, pf-stations, the gateway) all depend on postgres this same way.
+
 volumes:
   pgdata:

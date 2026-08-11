@@ -1,0 +1,16 @@
+# Nothing builds an image yet — no Dockerfile exists in this repo. This file
+# exists now anyway, because forgetting it is invisible until it's expensive.
+#
+# When `docker build` runs, the FIRST thing it does — before reading a single
+# instruction in the Dockerfile — is package the entire directory containing
+# the Dockerfile (recursively) and send it to the Docker daemon. That package
+# is called the "build context". By Phase 3, `target/` (Rust's build output)
+# will be several gigabytes; without this file, every single image build would
+# silently zip up and transfer all of it first, even though a Dockerfile never
+# reads target/ — build time balloons for a reason nobody can see in the logs.
+target/
+node_modules/
+.git/
+data/
+.env
+.next/

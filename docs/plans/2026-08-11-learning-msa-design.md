@@ -76,7 +76,7 @@ Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as
 
 ## 6. Scope
 
-**139 lessons in 13 phases** (v2, expanded 2026-08-11). Full detail lives in
+**156 lessons in 14 phases** (v2, expanded 2026-08-11). Full detail lives in
 `2026-08-11-learning-msa-roadmap.md`.
 
 | Phase | Lessons | What it builds |
@@ -94,6 +94,7 @@ Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as
 | P10 | L124–L128 | Observability at system scale |
 | P11 | L129–L135 | Ship it — images, composition, deployment |
 | P12 | L136–L139 | Capstone — auth, security review, how teams keep going |
+| P13 | L140–L156 | Kubernetes — local k3d cluster, then a real cloud one on free credit |
 
 ### What v2 added, and why
 
@@ -125,8 +126,18 @@ Interleaving is deliberate: testing, CI, review, and security run through the wh
 rather than being quarantined into a late "best practices" phase — because that's the
 order in which real teams actually establish them.
 
+6. **Kubernetes** (P13, added 2026-08-11 after the rest was complete) — deliberately last
+   and fully detachable. The system is finished and deployed at the end of P11; P13 is a
+   self-contained spike that builds the same stack again on Kubernetes, first locally on
+   k3d and then on a real managed cloud cluster paid for with free trial credit and torn
+   down at the end. It exists because L135's verdict — *don't run Kubernetes for an app
+   this size* — is only worth something if you have actually run the alternative. Every
+   concept is taught as "the thing you already built by hand, now declared instead of
+   scripted": compose service → Deployment, nginx config → Ingress, `healthcheck` → three
+   probes, `.env` → ConfigMap + Secret. Total cost: **$0**.
+
 **Honest time estimate:** substantially more than v1's 40–55 hours. At one 30–60 minute
-sitting per lesson, 139 lessons is roughly **100–140 hours**, and the beginner calibration
+sitting per lesson, 156 lessons is roughly **125–170 hours**, and the beginner calibration
 in §5 pushes it higher still. This is a months-long curriculum, not a weekend project.
 
 ## 7. Verification ladder

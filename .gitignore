@@ -12,9 +12,10 @@ dist/
 !.env.example
 
 # Data: fixtures/ IS committed (small, and lessons depend on it);
-# downloaded raw data and the Postgres volume are not.
+# downloaded raw data is not. (Postgres's data lives in a named Docker
+# volume, not a folder here at all — see L04 — so there's nothing to
+# ignore for it.)
 /data
-pgdata/
 
 # NOTE: .sqlx/ is deliberately NOT ignored. sqlx's compile-time query checking
 # reads that cache when no database is reachable, so it must be committed.

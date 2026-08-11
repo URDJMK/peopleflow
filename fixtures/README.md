@@ -33,7 +33,11 @@ quirk noted here was observed directly, not assumed.
   data covers — don't confuse it with `USE_MM`.
 - **The `sample` test key caps every call at 5 rows** (`ERROR-335` if you ask
   for more) — separate from, and much lower than, the 1,000-row cap a real
-  key gets. We don't have a real `SEOUL_API_KEY` yet.
+  key gets. Confirmed 2026-08-11: a real `SEOUL_API_KEY` (in `.env`,
+  gitignored) fetched 20 rows in one call with no error, `list_total_count`
+  621 for the full month. These fixtures still use the 5-row `sample`
+  response, deliberately — the real key stays reserved for the optional
+  live-API lesson, not for inflating a fixture that's supposed to be small.
 - Seoul's error responses (like the one above) can come back as **XML even
   when the URL asked for `/json/`** — don't assume the error path matches
   the success path's format.

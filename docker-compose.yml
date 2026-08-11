@@ -1,0 +1,25 @@
+# Only Postgres lives in Docker. The Rust services and Node apps run as
+# native processes (`cargo run`, `npm run dev`) — containerizing them would
+# teach Docker, not Rust or NestJS.
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: peopleflow
+      POSTGRES_PASSWORD: peopleflow
+      POSTGRES_DB: peopleflow
+    ports:
+      # Host 5433 -> container 5432, so this never collides with a Postgres
+      # already listening on the default 5432 (e.g. a Homebrew install).
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peopleflow -d peopleflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

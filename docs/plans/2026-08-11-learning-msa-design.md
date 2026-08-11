@@ -15,18 +15,30 @@ That single change invalidates the old plan completely — not because it was wr
 ## 2. Architecture
 
 ```
-Browser ── Next.js (apps/web, :3000)              map + station panel
-              │ REST/JSON
-              ▼
-        NestJS BFF gateway (apps/gateway, :3001)  aggregate · shape · guard
-        ┌─────┴──────────────┐
-        │ REST → gRPC (L50)  │ REST (stays REST — the diff IS the lesson)
-        ▼                    ▼
-  pf-traffic (:8081/:50051)   pf-stations (:8082)   Rust, axum
-        └──────── PostgreSQL :5433 ────────┘
-                        ▲
-                  pf-ingest (CLI) ← fixtures/*.csv
+                    Browser
+                       │  https
+                       ▼
+              nginx :443  (TLS, routing, rate limit, cache)
+              ┌────────┴────────┐
+         /    │                 │  /api/
+              ▼                 ▼
+   Next.js apps/web :3000   NestJS BFF apps/gateway :3001
+        (map + panel)       (aggregate · shape · validate · authN)
+                            ┌────────┴──────────────┐
+                            │ REST → gRPC (P9)      │ REST (stays REST)
+                            ▼                       ▼
+                 pf-traffic :8081/:50051     pf-stations :8082    Rust · axum
+                            └────── PostgreSQL :5433 ──────┘
+                                        ▲
+                            pf-ingest (CLI) ← fixtures/*.csv · Seoul API
+
+   Cross-cutting: OpenTelemetry traces · Prometheus + Grafana · GitHub Actions CI
 ```
+
+Two hops in front, doing two different jobs — the distinction beginners most often
+collapse. **A reverse proxy moves requests; a BFF invents responses.** nginx can never
+merge `pf-traffic` and `pf-stations` into one station payload, because it has no idea
+what a station *is*. That gap is exactly why both layers exist.
 
 Four Rust units, one Node gateway, one thin React app. Each exists for a teaching reason:
 
@@ -56,7 +68,7 @@ Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as
 
 **Demo-then-repeat.** Each lesson is marked DEMO (I write and explain line by line), YOUR TURN (Jongmin writes, I review), or PAIR. The pairing rule: the simpler sibling is always the DEMO, the harder sibling is YOUR TURN — same pattern, one extra twist.
 
-**The ordering invariant:** no lesson may use a language construct before the lesson that introduces it. First appearances are pinned in the roadmap (ownership L07, `?` L09, generics L11, lifetimes L14, async L17, `Arc` L23, `dyn Trait` L30, Nest DI L35 …). Two deliberate exceptions are flagged in place.
+**The ordering invariant:** no lesson may use a language construct, library, **or tool** before the lesson that introduces it. The roadmap carries the complete first-appearance table across three tracks — Rust grammar (ownership L15, `?` L18, traits L21, lifetimes L36, async L41, `Arc` L52, `dyn Trait` L67), TypeScript grammar (discriminated unions L77, `satisfies` L79, generics L82, branded types L85, conditional types L88, decorators L93), and tooling/process (Docker Compose L04, Conventional Commits L06, CI L09, ADRs L29, nginx L117). Eight deliberate exceptions are flagged in place, each with a pointer to where the construct is properly taught.
 
 **Lesson shape:** one to three files, 30–60 minutes, ending in a runnable, verifiable state — `cargo test`, a `curl`, or `npm test` that goes green. Every lesson block names the beginner mistake it preempts, because knowing why the borrow checker is unhappy matters more than making it quiet.
 
@@ -64,7 +76,58 @@ Schema is three tables — `station`, `tap_observation`, and `hourly_profile` as
 
 ## 6. Scope
 
-55 lessons, roughly 40–55 hours **before the beginner-calibration above — expect more in practice**, in eight phases: ground → `pf-domain` → `pf-ingest` → the demo service → your service → gateway → web → gRPC. L53–L55 are optional stretch. Full detail lives in `2026-08-11-learning-msa-roadmap.md`.
+**139 lessons in 13 phases** (v2, expanded 2026-08-11). Full detail lives in
+`2026-08-11-learning-msa-roadmap.md`.
+
+| Phase | Lessons | What it builds |
+| --- | --- | --- |
+| P0 | L01–L12 | Ground: repo, Docker Compose, branching policy, secrets, **CI**, PR workflow, schema |
+| P1 | L13–L28 | `pf-domain` — pure Rust grammar, **TDD from L16** |
+| P2 | L29–L50 | `pf-ingest` — real bytes into Postgres |
+| P3 | L51–L64 | `pf-traffic` — the DEMO service |
+| P4 | L65–L73 | `pf-stations` — the YOUR TURN service |
+| P5 | L74–L91 | The TypeScript grammar spine — `packages/contracts` |
+| P6 | L92–L109 | NestJS gateway — the BFF |
+| P7 | L110–L115 | Next.js — the thin client |
+| P8 | L116–L119 | The edge — nginx and the API-gateway landscape |
+| P9 | L120–L123 | gRPC — one link, two transports |
+| P10 | L124–L128 | Observability at system scale |
+| P11 | L129–L135 | Ship it — images, composition, deployment |
+| P12 | L136–L139 | Capstone — auth, security review, how teams keep going |
+
+### What v2 added, and why
+
+The v1 plan (55 lessons) taught the two languages and stopped. Jongmin asked for five
+things it didn't cover, each now a first-class spine rather than a footnote:
+
+1. **Hard TypeScript grammar and architecture** — an 18-lesson phase (P5) building
+   `packages/contracts`, the TypeScript analogue of `pf-domain`: zero runtime code, pure
+   grammar. Discriminated unions, branded types, mapped and conditional types, `infer`,
+   template literal types (used for real — the taps API's 48 wide columns are literally
+   `` `HR_${number}_GET_${'ON'|'OFF'}_NOPE` ``), and a demystification of how NestJS's
+   decorators actually work via `reflect-metadata`.
+2. **nginx and the API-gateway landscape** (P8) — a real reverse proxy in front of the
+   stack, then an honest survey of Caddy, Traefik, Envoy, Kong, APISIX.
+3. **Expert process** — CI at **L09**, before almost any code exists, so every later
+   lesson lands on a green pipeline. TDD as craft from L16. Modern testing throughout:
+   `insta` snapshots, `proptest`/`fast-check` properties, `testcontainers`, `cargo-mutants`
+   mutation testing, `msw`, Playwright.
+4. **How dev teams work** — not read about, but done: a branching policy written down,
+   Conventional Commits, PR templates and self-review, ADRs in Nygard format, issue
+   boards and WIP limits, standups and retros as artifacts, a blameless postmortem, a
+   tech-debt register, CODEOWNERS, DORA metrics computed over his own git history, and a
+   timed cold-clone onboarding test of his own README.
+5. **Modern 2026 crates and libraries** — `jiff` (not chrono) for time, `bon` builders,
+   `garde` validation, `utoipa` OpenAPI, `moka` caching, `tower-governor`; and on the Node
+   side pnpm + Turborepo, zod 4, Vitest, Biome, pino, Better Auth, TanStack Query.
+
+Interleaving is deliberate: testing, CI, review, and security run through the whole arc
+rather than being quarantined into a late "best practices" phase — because that's the
+order in which real teams actually establish them.
+
+**Honest time estimate:** substantially more than v1's 40–55 hours. At one 30–60 minute
+sitting per lesson, 139 lessons is roughly **100–140 hours**, and the beginner calibration
+in §5 pushes it higher still. This is a months-long curriculum, not a weekend project.
 
 ## 7. Verification ladder
 

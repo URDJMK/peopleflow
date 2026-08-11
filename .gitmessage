@@ -1,0 +1,32 @@
+
+
+# ---- everything from here down is stripped automatically; type above this line ----
+#
+# Format:
+#   type(scope): subject
+#
+#   <body>
+#
+#   <footer>
+#
+# subject — imperative mood ("add x", not "added x" / "adds x"; finish the
+#   sentence "If applied, this commit will ___"), no trailing period, under
+#   ~72 characters. scope is optional, in parentheses (often an Lnn lesson
+#   number in this repo, e.g. feat(L14): ...).
+#
+# Types:
+#   feat     - a new capability
+#   fix      - a bug fix
+#   docs     - documentation only, no code change
+#   refactor - restructures code without changing behavior
+#   test     - adds or corrects tests, no production code change
+#   chore    - routine maintenance (deps, config, tooling), no production code change
+#   build    - changes to the build system or external dependencies
+#   ci       - changes to CI configuration and scripts
+#   perf     - a performance improvement
+#
+# body — explain why this change was made, not what changed. The diff
+#   already shows what; the body should carry the reasoning a diff can't.
+#
+# footer (optional) — BREAKING CHANGE: <description>, if this commit breaks
+#   compatibility with something that depended on the old behavior.

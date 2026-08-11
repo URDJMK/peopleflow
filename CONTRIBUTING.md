@@ -46,7 +46,18 @@ branches merged often are simply less work, even solo.
 
 ## Commits
 
-Covered at L06 (Conventional Commits).
+This repo follows [Conventional Commits](https://www.conventionalcommits.org/):
+`type(scope): subject`, imperative mood, a body that explains *why* rather
+than *what*. The full grammar and the complete list of types live in
+[`.gitmessage`](.gitmessage) at the repo root — that file is the canonical
+reference, so it isn't duplicated here.
+
+To use it, run this once per clone (it writes to `.git/config`, which is
+local and never committed, so every clone needs to run it themselves):
+
+```sh
+git config commit.template .gitmessage
+```
 
 ## Pull requests and review
 

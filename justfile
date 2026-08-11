@@ -9,6 +9,8 @@ db-up:
     docker compose up -d postgres
     docker compose exec postgres sh -c 'until pg_isready -U peopleflow -d peopleflow; do sleep 0.5; done'
 
+# Stop the container. The named volume survives this (proven in L04) —
+# use db-reset instead if you actually want to wipe the data.
 db-down:
     docker compose down
 

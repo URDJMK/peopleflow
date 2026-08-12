@@ -25,13 +25,16 @@ response, not an emergency.
 
 Three consoles, all three, no exceptions:
 
-- [ ] Seoul Open Data Plaza (openapi.seoul.go.kr) — revoke `SEOUL_API_KEY`, generate new
-- [ ] data.go.kr → 마이페이지 → the application backing `DATA_GO_KR_KEY` — regenerate
-- [ ] SGIS console — rotate **both** `SGIS_CONSUMER_KEY` and `SGIS_CONSUMER_SECRET`
+- [x] Seoul Open Data Plaza (openapi.seoul.go.kr) — revoke `SEOUL_API_KEY`, generate new
+- [x] data.go.kr → 마이페이지 → the application backing `DATA_GO_KR_KEY` — regenerate
+- [x] SGIS console — rotate **both** `SGIS_CONSUMER_KEY` and `SGIS_CONSUMER_SECRET`
       together; they're a pair, not two independent keys
 
 *(Only the account owner can do this step — it requires logging into each
-portal directly.)*
+portal directly. Completed 2026-08-12 by the account owner; not
+independently verified by tooling in this session — `.env` was not
+inspected or modified here, so the post-rotation checklist below stays
+unchecked until it's actually run against the new values.)*
 
 ### 2. Check history — done 2026-08-12
 

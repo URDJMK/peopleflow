@@ -1,0 +1,13 @@
+-- _sqlx_migrations is sqlx-cli's own bookkeeping table, auto-created the
+-- first time `sqlx migrate run` ever executed here — back when that ran
+-- as the Postgres superuser, before pf_migrator existed. 0004_roles.sql
+-- reassigned ownership of station/tap_observation/hourly_profile to
+-- pf_migrator but never mentioned this table, so pf_migrator had zero
+-- privileges on it (confirmed live: "permission denied for table
+-- _sqlx_migrations"). Hand it over the same way the other three tables
+-- already were.
+--
+-- This migration itself must be applied as the superuser, not pf_migrator
+-- — only the current owner or a superuser can reassign ownership, and
+-- pf_migrator is neither, for this one table, until this statement runs.
+ALTER TABLE _sqlx_migrations OWNER TO pf_migrator;

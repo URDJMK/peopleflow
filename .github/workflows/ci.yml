@@ -47,3 +47,40 @@ jobs:
           else
             cargo test --workspace
           fi
+
+  # L12: unlike `rust` above, this job is real starting now — it doesn't
+  # wait for L13. Every push/PR gets a genuinely fresh Postgres and every
+  # migration replayed against it from zero, catching exactly the kind of
+  # bug L12 hit locally (0005 fixing a GRANT 0004 forgot).
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: peopleflow
+          POSTGRES_PASSWORD: peopleflow
+          POSTGRES_DB: peopleflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: sqlx-cli@0.9.0
+
+      # Superuser, not $MIGRATE_DATABASE_URL: this database is brand new,
+      # so pf_migrator doesn't exist yet — it's migration 0004 itself that
+      # creates it. The very first connection in this run has to already
+      # hold full rights, which only the superuser has on a fresh cluster.
+      - name: run migrations against a fresh database
+        run: |
+          sqlx migrate run \
+            --source db/migrations \
+            --database-url postgres://peopleflow:peopleflow@localhost:5432/peopleflow

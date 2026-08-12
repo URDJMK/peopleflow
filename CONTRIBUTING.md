@@ -85,4 +85,40 @@ committed file, however "temporary" it seems at the time.
 
 ## Pull requests and review
 
-Covered at L10 (branch protection, PR templates, self-review).
+Every change to `main` goes through a pull request — enforced by branch
+protection (L10), not just convention. `main` requires the `rust` CI check
+to pass and blocks direct pushes, including from the repo owner; verified
+live by attempting one and reading the server's `GH006` rejection.
+
+### Comment prefixes
+
+Ambiguous severity is the main reason reviews stall — a comment with no
+prefix leaves the author guessing whether it's optional or a blocker. Every
+review comment starts with one of:
+
+- `nit:` — cosmetic, non-blocking. The author can ignore it and still merge.
+- `question:` — I don't understand this yet. Answer before I can judge it.
+- `suggestion:` — consider this alternative. Not required, worth weighing.
+- `blocking:` — I will not approve until this changes.
+
+### Small PRs
+
+Keep changes under **~400 changed lines**. Review quality measurably falls
+off past that size — reviewers start skimming instead of reading, and real
+problems slip through. Split a large change into smaller, sequenced PRs
+rather than asking for one careful read of a huge diff.
+
+### Review SLA
+
+First response within **one working day**. A blocked PR blocks a person —
+even solo, treat your own future work as something waiting on this PR.
+
+### Self-review, done right
+
+Before marking a PR ready, read your own diff cold in GitHub's **Files
+changed** tab — not in your editor, and not in the same sitting you wrote
+the code. Reviewing what you just typed shows you what you *meant*;
+reading it later, in the tab a real reviewer would actually use, shows you
+what you *wrote*. Open PRs as **draft** while still in progress, and leave
+real time before marking one ready — self-reviewing immediately defeats
+the exercise.

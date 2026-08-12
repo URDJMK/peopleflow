@@ -1,0 +1,49 @@
+# L09: this pipeline is meant to be a vacuous "yes" today, before any real
+# code exists — the point is that every lesson from L13 onward lands on a
+# check that already says yes or no, rather than CI being bolted on later.
+#
+# One real surprise found by actually running this, not assumed: cargo's
+# tooling does NOT pass trivially on a workspace with zero members — `cargo
+# fmt` errors "Failed to find targets" and clippy/test both refuse with
+# "the workspace has no members". So each step below guards on the real
+# package count via `cargo metadata` and skips with a clear message until
+# L13 adds pf-domain. This guard is temporary scaffolding, not a new
+# concept — plain shell inside `run:`, nothing new in the YAML itself.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: fmt
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to format."
+          else
+            cargo fmt --all -- --check
+          fi
+
+      - name: clippy
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to lint."
+          else
+            cargo clippy --all-targets --all-features -- -D warnings
+          fi
+
+      - name: test
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to test."
+          else
+            cargo test --workspace
+          fi

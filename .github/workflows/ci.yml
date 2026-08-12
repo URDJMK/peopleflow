@@ -1,0 +1,28 @@
+# L09: this pipeline is vacuously green today. The workspace has zero
+# members, so fmt/clippy/test all pass trivially on nothing. That's
+# intentional — the pipeline exists BEFORE the code, so every lesson from
+# L13 onward lands on a check that already says yes or no. It grows real
+# teeth at L13.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: fmt
+        run: cargo fmt --all -- --check
+
+      - name: clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: test
+        run: cargo test --workspace

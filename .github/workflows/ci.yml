@@ -1,8 +1,14 @@
-# L09: this pipeline is vacuously green today. The workspace has zero
-# members, so fmt/clippy/test all pass trivially on nothing. That's
-# intentional — the pipeline exists BEFORE the code, so every lesson from
-# L13 onward lands on a check that already says yes or no. It grows real
-# teeth at L13.
+# L09: this pipeline is meant to be a vacuous "yes" today, before any real
+# code exists — the point is that every lesson from L13 onward lands on a
+# check that already says yes or no, rather than CI being bolted on later.
+#
+# One real surprise found by actually running this, not assumed: cargo's
+# tooling does NOT pass trivially on a workspace with zero members — `cargo
+# fmt` errors "Failed to find targets" and clippy/test both refuse with
+# "the workspace has no members". So each step below guards on the real
+# package count via `cargo metadata` and skips with a clear message until
+# L13 adds pf-domain. This guard is temporary scaffolding, not a new
+# concept — plain shell inside `run:`, nothing new in the YAML itself.
 name: CI
 
 on:
@@ -19,10 +25,25 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: fmt
-        run: cargo fmt --all -- --check
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to format."
+          else
+            cargo fmt --all -- --check
+          fi
 
       - name: clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to lint."
+          else
+            cargo clippy --all-targets --all-features -- -D warnings
+          fi
 
       - name: test
-        run: cargo test --workspace
+        run: |
+          if [ "$(cargo metadata --no-deps --format-version=1 | jq '.packages | length')" = "0" ]; then
+            echo "No workspace members yet (added starting L13) — nothing to test."
+          else
+            cargo test --workspace
+          fi

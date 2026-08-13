@@ -18,6 +18,13 @@ pub fn net_flow(obs: &TapObservation) -> i64 {
     i64::from(obs.boardings) - i64::from(obs.alightings)
 }
 
+pub fn signed(flow: &Flow) -> i64 {
+    match flow {
+        Flow::In(n) => *n as i64,
+        Flow::Out(n) => -(*n as i64),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -34,5 +41,23 @@ mod tests {
         let result = net_flow(&obs);
 
         assert_eq!(result, -2);
+    }
+
+    #[test]
+    fn signed_of_flow_in_is_positive() {
+        let flow = Flow::In(3);
+
+        let result = signed(&flow);
+
+        assert_eq!(result, 3);
+    }
+
+    #[test]
+    fn signed_of_flow_out_is_negative() {
+        let flow = Flow::Out(3);
+
+        let result = signed(&flow);
+
+        assert_eq!(result, -3);
     }
 }

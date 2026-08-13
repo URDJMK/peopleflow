@@ -1,3 +1,8 @@
+# Load .env into every recipe's shell as real env vars. Without this, a
+# recipe referencing $MIGRATE_DATABASE_URL below would see an unbound
+# variable — just does NOT read .env on its own (confirmed live, L12).
+set dotenv-load
+
 # Run `just` with no args to list recipes. More recipes (seed, gateway, web,
 # e2e) get added as the lessons that need them arrive — no point stubbing
 # commands for code that doesn't exist yet.
@@ -32,6 +37,13 @@ db-shell:
 # Open a psql shell against the dev database.
 psql:
     docker compose exec postgres psql -U peopleflow -d peopleflow
+
+# Apply pending migrations as pf_migrator — the only role with DDL rights
+# on these tables (L12). Explicit --database-url, NOT bare `sqlx migrate
+# run`, because bare would fall back to $DATABASE_URL, which is now
+# pf_app and has no CREATE/ALTER/DROP privileges at all.
+db-migrate:
+    sqlx migrate run --source db/migrations --database-url "$MIGRATE_DATABASE_URL"
 
 # Audit the FULL commit history for leaked secrets — deliberately broader
 # than the pre-commit hook, which only checks what's staged right now.

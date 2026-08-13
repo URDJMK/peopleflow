@@ -7,6 +7,14 @@ pub struct Station {
     pub lon: f64,
 }
 
+pub fn describe(station: &Station) -> String {
+    format!("{} (line {})", station.name, station.line_no)
+}
+
+pub fn shift_line(station: &mut Station, delta: i8) {
+    station.line_no = (station.line_no as i8 + delta) as u8;
+}
+
 pub const MAX_LINE: u8 = 8;
 
 pub fn is_valid_line(line: u8) -> bool {
